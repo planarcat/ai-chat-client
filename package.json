@@ -1,0 +1,62 @@
+{
+  "name": "ai-chat-client",
+  "version": "1.0.0",
+  "description": "Electron + Vue 3 单会话 Mock 流式聊天",
+  "type": "module",
+  "main": "out/main/index.js",
+  "author": "",
+  "license": "MIT",
+  "scripts": {
+    "electron:install": "node ./node_modules/electron/install.js",
+    "dev": "node ./node_modules/electron-vite/bin/electron-vite.js dev",
+    "build": "node ./node_modules/electron-vite/bin/electron-vite.js build",
+    "pack": "node ./node_modules/electron-vite/bin/electron-vite.js build && node ./node_modules/electron-builder/cli.js",
+    "preview": "node ./node_modules/electron-vite/bin/electron-vite.js preview"
+  },
+  "dependencies": {
+    "pinia": "latest",
+    "vue": "latest",
+    "vue-router": "latest"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.0",
+    "autoprefixer": "latest",
+    "electron": "latest",
+    "electron-builder": "latest",
+    "electron-vite": "latest",
+    "postcss": "latest",
+    "tailwindcss": "^3.4.17",
+    "typescript": "latest",
+    "vite": "^7.0.0",
+    "vue-tsc": "latest"
+  },
+  "build": {
+    "appId": "com.aichat.client",
+    "productName": "AI Chat Client",
+    "directories": {
+      "output": "release/${version}"
+    },
+    "files": [
+      "out/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.productivity"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "packageManager": "pnpm@9.15.3+sha512.1f79bc245a66eb0b07c5d4d83131240774642caaa86ef7d0434ab47c0d16f66b04e21e0c086eb61e62c77efc4d7f7ec071afad3796af64892fae66509173893a"
+}
