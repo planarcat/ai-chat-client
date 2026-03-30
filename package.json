@@ -14,6 +14,7 @@
     "preview": "node ./node_modules/electron-vite/bin/electron-vite.js preview"
   },
   "dependencies": {
+    "@lucide/vue": "^1.7.0",
     "pinia": "latest",
     "vue": "latest",
     "vue-router": "latest"

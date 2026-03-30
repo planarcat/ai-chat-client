@@ -21,6 +21,24 @@ function createWindow(): void {
     mainWindow.show()
   })
 
+  if (isDev) {
+    mainWindow.webContents.on('did-finish-load', () => {
+      mainWindow.webContents.openDevTools({ mode: 'detach' })
+    })
+    mainWindow.webContents.on('before-input-event', (_event, input) => {
+      const mod = input.control || input.meta
+      const isToggle =
+        input.key === 'F12' ||
+        (mod && input.shift && input.key.toLowerCase() === 'i')
+      if (!isToggle) return
+      if (mainWindow.webContents.isDevToolsOpened()) {
+        mainWindow.webContents.closeDevTools()
+      } else {
+        mainWindow.webContents.openDevTools({ mode: 'detach' })
+      }
+    })
+  }
+
   mainWindow.webContents.setWindowOpenHandler((details) => {
     shell.openExternal(details.url)
     return { action: 'deny' }

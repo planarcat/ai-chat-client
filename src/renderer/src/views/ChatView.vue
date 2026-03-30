@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
+import { LoaderCircle, Send, Square } from '@lucide/vue'
 import { ref, nextTick, watch } from 'vue'
 import { useChatStore } from '@renderer/stores/chat'
 
@@ -34,6 +35,21 @@ function onSend(): void {
   input.value = ''
   void chat.send(t)
 }
+
+function onPrimaryAction(): void {
+  if (isStreaming.value) {
+    chat.abort()
+    return
+  }
+  onSend()
+}
+
+function onInputKeydown(e: KeyboardEvent): void {
+  if (e.key !== 'Enter' || e.shiftKey) return
+  e.preventDefault()
+  if (isStreaming.value || !input.value.trim()) return
+  onSend()
+}
 </script>
 
 <template>
@@ -43,7 +59,7 @@ function onSend(): void {
     >
       <h1 class="text-base font-semibold tracking-tight">单会话聊天（Mock 流式）</h1>
       <p class="mt-0.5 text-xs text-stone-500">
-        刷新或关闭窗口会清空会话。输入「触发错误」可演示错误提示。
+        Enter 发送，Shift+Enter 换行。刷新或关闭会清空会话。「触发错误」可演示报错。
       </p>
     </header>
 
@@ -63,7 +79,7 @@ function onSend(): void {
         v-if="messages.length === 0"
         class="rounded-lg border border-dashed border-stone-300 bg-white/60 px-4 py-8 text-center text-sm text-stone-500"
       >
-        在下方输入消息并发送，助手回复将以 Mock 方式逐段显示。
+        在下方输入消息，按 Enter 或点击右侧发送按钮；助手将以 Mock 方式逐段回复。
       </div>
 
       <div
@@ -94,26 +110,49 @@ function onSend(): void {
           v-model="input"
           rows="3"
           class="min-h-[4.5rem] flex-1 resize-y rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none ring-indigo-500/30 focus:border-indigo-400 focus:ring-2"
-          placeholder="输入消息…（多行换行用 Enter；点击下方发送）"
-          :disabled="isStreaming"
+          placeholder="输入消息…（Enter 发送，Shift+Enter 换行）"
+          @keydown="onInputKeydown"
         />
       </div>
-      <div class="mt-2 flex justify-end gap-2">
+      <div class="mt-2 flex justify-end">
         <button
           type="button"
-          class="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50"
-          :disabled="!isStreaming"
-          @click="chat.abort()"
+          class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2"
+          :class="
+            isStreaming
+              ? 'bg-rose-600 text-white hover:bg-rose-700'
+              : 'bg-indigo-600 text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50'
+          "
+          :disabled="!isStreaming && !input.trim()"
+          :aria-busy="isStreaming"
+          :title="isStreaming ? '中止生成' : '发送消息'"
+          :aria-label="isStreaming ? '中止生成（生成中）' : '发送消息'"
+          @click="onPrimaryAction()"
         >
-          中止生成
-        </button>
-        <button
-          type="button"
-          class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-          :disabled="isStreaming || !input.trim()"
-          @click="onSend()"
-        >
-          发送
+          <Send
+            v-if="!isStreaming"
+            aria-hidden="true"
+            class="translate-x-px translate-y-px"
+            :size="22"
+            :stroke-width="2"
+          />
+          <!-- Lucide 无单一「加载+停止」字形：外圈加载 + 居中停止方块，合成一种状态 -->
+          <span
+            v-else
+            class="relative flex size-9 items-center justify-center"
+            aria-hidden="true"
+          >
+            <LoaderCircle
+              class="absolute animate-spin text-white/80"
+              :size="26"
+              :stroke-width="2"
+            />
+            <Square
+              class="relative z-[1] fill-white text-white"
+              :size="11"
+              :stroke-width="2"
+            />
+          </span>
         </button>
       </div>
     </footer>
